@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="vi" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chuyên Đề 13 - Mạo Từ (Articles)</title>
+    
+    <!-- Tích hợp TailwindCSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Tích hợp React và ReactDOM -->
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+    
+    <!-- Tích hợp Babel để biên dịch JSX trực tiếp trên trình duyệt -->
+    <script src="https://unpkg.com/@babel/standalone@7.23.6/babel.min.js"></script>
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+        .font-title {
+            font-family: 'Space Grotesk', sans-serif;
+        }
+        .custom-scrollbar::-webkit-scrollbar { width: 6px; height: 6px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: #0f172a; border-radius: 8px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #334155; border-radius: 8px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #475569; }
+        
+        .animate-fade-in { animation: fadeIn 0.4s cubic-bezier(0.16, 1, 0.3, 1); }
+        .animate-fade-in-up { animation: fadeInUp 0.5s cubic-bezier(0.16, 1, 0.3, 1); }
+        @keyframes fadeIn { from { opacity: 0; filter: blur(5px); } to { opacity: 1; filter: blur(0); } }
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+        
+        /* Highlight styles */
+        .hl-v { color: #22d3ee; font-weight: 700; text-decoration: underline; text-decoration-color: rgba(34, 211, 238, 0.4); text-underline-offset: 4px; }
+        .hl-s { background-color: rgba(217, 119, 6, 0.2); color: #fbbf24; font-weight: 700; padding: 2px 6px; border-radius: 4px; border: 1px solid rgba(217, 119, 6, 0.3); }
+        
+        .neo-card {
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.4);
+        }
+        .glow-cyan {
+            box-shadow: 0 0 15px rgba(34, 211, 238, 0.15);
+        }
+        .glow-purple {
+            box-shadow: 0 0 15px rgba(168, 85, 247, 0.15);
+        }
+        
+        /* Active indicator for matching formulas and examples */
+        .rule-card-active {
+            border-color: #22d3ee !important;
+            background-color: rgba(15, 23, 42, 0.9) !important;
+            box-shadow: 0 0 20px rgba(34, 211, 238, 0.25) !important;
+        }
+        .example-card-active {
+            border-color: #a855f7 !important;
+            background-color: rgba(24, 18, 48, 0.4) !important;
+            box-shadow: 0 0 25px rgba(168, 85, 247, 0.3) !important;
+            transform: scale(1.02);
+        }
+    </style>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            dark: '#020617',
+                            card: '#0f172a',
+                            cyan: '#22d3ee',
+                            purple: '#a855f7',
+                            indigo: '#6366f1'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-brand-dark text-slate-100 min-h-screen selection:bg-cyan-500/30 overflow-x-hidden custom-scrollbar">
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, Fragment, useRef } = React;
+
+        // ==========================================
+        // CÁC ICON SVG SIÊU SẮC NÉT
+        // ==========================================
+        const Icons = {
+            BookOpen: ({className}) => <svg className={className} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>,
+            PenTool: ({className}) => <svg className={className} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m12 19 7-7 3 3-7 7-3-3z"/><path d="m18 13-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/><path d="m2 2 7.586 7.586"/><circle cx="11" cy="11" r="2"/></svg>,
+            CheckCircle: ({className}) => <svg className={className} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>,
+            XCircle: ({className}) => <svg className={className} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>,
+            Award: ({className}) => <svg className={className} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="8" r="7"/><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"/></svg>,
+            ListIcon: ({className}) => <svg className={className} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="8" x2="21" y1="6" y2="6"/><line x1="8" x2="21" y1="12" y2="12"/><line x1="8" x2="21" y1="18" y2="18"/><line x1="3" x2="3.01" y1="6" y2="6"/><line x1="3" x2="3.01" y1="12" y2="12"/><line x1="3" x2="3.01" y1="18" y2="18"/></svg>,
+            Zap: ({className}) => <svg className={className} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>,
+            Info: ({className}) => <svg className={className} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>,
+            MousePointer2: ({className}) => <svg className={className} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m4 4 7.07 17 2.51-7.39L21 11.07z"/></svg>,
+            Sparkles: ({className}) => <svg className={className} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>
+        };
+
+        // --- HỆ THỐNG XỬ LÝ DỮ LIỆU ĐIỀN TỪ ---
+        const parseFill = (id, str) => {
+            const [qText, expl] = str.split('||');
+            const parts = [];
+            const answers = [];
+            const regex = /\{([^}]+)\}/g;
+            let lastIdx = 0;
+            let match;
+            while ((match = regex.exec(qText)) !== null) {
+                parts.push(qText.slice(lastIdx, match.index));
+                answers.push(match[1].split('/'));
+                lastIdx = regex.lastIndex;
+            }
+            parts.push(qText.slice(lastIdx));
+            return { id, type: 'fill', p: parts, a: answers, e: expl ? expl.trim() : '' };
+        };
+
+        // ==========================================
+        // DỮ LIỆU LÝ THUYẾT (MẠO TỪ) - NÂNG CẤP HIGHLIGHT
+        // ==========================================
+        const theoryData = {
+            'overview': {
+                title: "1. Mạo từ là gì?",
+                desc: "Mạo từ (article) là từ đứng trước danh từ, cho biết danh từ đó nói về đối tượng xác định (Definite - the) hay không xác định (Indefinite - a/an).",
+                rules: [
+                    {
+                        formula: `<span class="px-2 py-0.5 bg-cyan-950 border border-cyan-500/40 text-cyan-400 font-extrabold rounded-md shadow-[0_0_8px_rgba(34,211,238,0.2)] mr-1.5 font-mono">A / An</span> + Danh từ số ít đếm được (Chưa xác định, nhắc lần đầu)`,
+                        ex: `I often eat <span class="hl-v">an apple</span> or <span class="hl-v">a banana</span> every day.`,
+                        meaning: `Tôi thường ăn <span class="hl-s">một quả táo</span> hoặc <span class="hl-s">một quả chuối</span> mỗi ngày (quả táo và quả chuối bất kỳ, chưa rõ cụ thể là quả nào).`
+                    },
+                    {
+                        formula: `<span class="px-2 py-0.5 bg-purple-950 border border-purple-500/40 text-purple-400 font-extrabold rounded-md shadow-[0_0_8px_rgba(168,85,247,0.2)] mr-1.5 font-mono">The</span> + Danh từ số ít / số nhiều / không đếm được (Đã xác định)`,
+                        ex: `Do you know <span class="hl-v">the woman</span> who is standing over there?`,
+                        meaning: `<span class="hl-s">Người phụ nữ</span> đứng đằng kia đã được xác định rất cụ thể thông qua mệnh đề quan hệ phía sau.`
+                    },
+                    {
+                        formula: `<span class="px-2 py-0.5 bg-slate-900 border border-slate-700/60 text-slate-400 font-extrabold rounded-md shadow-sm mr-1.5 font-mono">Ø (Zero Article)</span> + Không dùng mạo từ trong trường hợp đặc biệt`,
+                        ex: `They go to school <span class="hl-v">by bus</span> to learn <span class="hl-v">Ø English</span>.`,
+                        meaning: `Học sinh đi học bằng xe buýt (phương tiện sau 'by') để học tiếng Anh (môn học không dùng mạo từ).`
+                    }
+                ]
+            },
+            'indefinite': {
+                title: "2. Mạo từ không xác định (A / An)",
+                desc: "Dùng trước danh từ số ít đếm được khi nhắc tới lần đầu, mang ý nghĩa là 'một', chỉ nghề nghiệp, hoặc dùng trong cụm chỉ số lượng.",
+                rules: [
+                    {
+                        formula: `<span class="px-2 py-0.5 bg-cyan-950 border border-cyan-500/40 text-cyan-400 font-extrabold rounded-md shadow-sm mr-1.5 font-mono">A</span> + Bắt đầu bằng một PHỤ ÂM`,
+                        ex: `My new house is near <span class="hl-v">a bus stop</span>.`,
+                        meaning: `Nhà mới của tôi gần <span class="hl-s">một trạm xe bus</span> ('bus' bắt đầu bằng phụ âm /b/).`
+                    },
+                    {
+                        formula: `<span class="px-2 py-0.5 bg-cyan-950 border border-cyan-500/40 text-cyan-400 font-extrabold rounded-md shadow-sm mr-1.5 font-mono">An</span> + Bắt đầu bằng một NGUYÊN ÂM (u, e, o, a, i)`,
+                        ex: `I would like to buy <span class="hl-v">an orange</span>.`,
+                        meaning: `Tôi muốn mua <span class="hl-s">một quả cam</span> ('orange' bắt đầu bằng nguyên âm /ɒ/).`
+                    },
+                    {
+                        formula: `<span class="px-2 py-0.5 bg-cyan-950 border border-cyan-500/40 text-cyan-400 font-extrabold rounded-md shadow-sm mr-1.5 font-mono">A / An</span> + Danh từ chỉ nghề nghiệp`,
+                        ex: `My mother is <span class="hl-v">a teacher</span>, my father is <span class="hl-v">an engineer</span>.`,
+                        meaning: `Mẹ tôi là <span class="hl-s">giáo viên</span> (bắt đầu bằng phụ âm), bố tôi là <span class="hl-s">kỹ sư</span> (bắt đầu bằng nguyên âm).`
+                    },
+                    {
+                        formula: `<span class="px-2 py-0.5 bg-cyan-950 border border-cyan-500/40 text-cyan-400 font-extrabold rounded-md shadow-sm mr-1.5 font-mono">A / An</span> + Trong các cụm từ chỉ số lượng / đo lường`,
+                        ex: `I spend <span class="hl-v">a little</span> money to buy <span class="hl-v">a dozen</span> of eggs.`,
+                        meaning: `Tôi tiêu <span class="hl-s">một ít</span> tiền để mua <span class="hl-s">một tá</span> trứng (cụm từ chỉ lượng cố định).`
+                    }
+                ]
+            },
+            'exceptions': {
+                title: "3. Ngoại lệ đáng lưu ý (A / An)",
+                desc: "Mẹo phát âm: Cách dùng a/an phụ thuộc vào ÂM ĐẦU TIÊN PHÁT ÂM, không phụ thuộc vào chữ cái viết đầu tiên.",
+                rules: [
+                    {
+                        formula: `<span class="px-2 py-0.5 bg-cyan-950 border border-cyan-500/40 text-cyan-400 font-extrabold rounded-md shadow-sm mr-1.5 font-mono">A</span> + Từ bắt đầu bằng U, EU phát âm là /ju:/ (phát âm là phụ âm)`,
+                        ex: `She studies at <span class="hl-v">a university</span> and wears <span class="hl-v">a uniform</span>.`,
+                        meaning: `Cơ sở: 'university' /juːnɪˈvɜːsəti/ và 'uniform' /ˈjuːnɪfɔːm/ bắt đầu bằng âm bán nguyên âm /j/, đóng vai trò là một phụ âm.`
+                    },
+                    {
+                        formula: `<span class="px-2 py-0.5 bg-cyan-950 border border-cyan-500/40 text-cyan-400 font-extrabold rounded-md shadow-sm mr-1.5 font-mono">An</span> + Từ bắt đầu bằng chữ "H" câm (phát âm bằng nguyên âm)`,
+                        ex: `It takes <span class="hl-v">an hour</span> to meet <span class="hl-v">an honest man</span>.`,
+                        meaning: `Chữ h bị câm, âm đọc thực tế bắt đầu bằng nguyên âm (/ˈaʊə/ và /ˈɒnɪst/).`
+                    },
+                    {
+                        formula: `<span class="px-2 py-0.5 bg-cyan-950 border border-cyan-500/40 text-cyan-400 font-extrabold rounded-md shadow-sm mr-1.5 font-mono">A</span> + Từ bắt đầu bằng O nhưng phát âm là /w/ (phát âm phụ âm)`,
+                        ex: `We walked down <span class="hl-v">a one-way road</span> to find <span class="hl-v">a one-eyed man</span>.`,
+                        meaning: `Chữ 'one' phát âm bắt đầu bằng phụ âm /w/ (/wʌn/), do đó dùng mạo từ 'a' thay vì 'an'.`
+                    },
+                    {
+                        formula: `<span class="px-2 py-0.5 bg-cyan-950 border border-cyan-500/40 text-cyan-400 font-extrabold rounded-md shadow-sm mr-1.5 font-mono">An</span> + Chữ cái viết tắt có âm bắt đầu là nguyên âm (F, L, M, N, R, S, X...)`,
+                        ex: `The pilot sent <span class="hl-v">an SOS</span>, because he wanted to get <span class="hl-v">an M.A</span> degree.`,
+                        meaning: `S phát âm là /es/ (bắt đầu bằng nguyên âm e), M phát âm là /em/ (bắt đầu bằng nguyên âm e).`
+                    }
+                ]
+            },
+            'definite_1': {
+                title: "4. Mạo từ xác định (The) - Phần 1",
+                desc: "Dùng trước những danh từ cả người nói và người nghe đều biết rõ, danh từ nhắc tới lần thứ hai, hoặc danh từ có mệnh đề quan hệ bổ nghĩa.",
+                rules: [
+                    {
+                        formula: `<span class="px-2 py-0.5 bg-purple-950 border border-purple-500/40 text-purple-400 font-extrabold rounded-md shadow-sm mr-1.5 font-mono">The</span> + Danh từ nhắc tới từ lần thứ 2 trở đi`,
+                        ex: `I have a dog and a cat. <span class="hl-v">The cat</span> is smarter than <span class="hl-v">the dog</span>.`,
+                        meaning: `Chó và mèo nhắc lần đầu dùng 'a'; nhắc lần thứ 2 đã được định vị rõ nên bắt buộc dùng 'the'.`
+                    },
+                    {
+                        formula: `<span class="px-2 py-0.5 bg-purple-950 border border-purple-500/40 text-purple-400 font-extrabold rounded-md shadow-sm mr-1.5 font-mono">The</span> + Danh từ duy nhất, độc nhất`,
+                        ex: `<span class="hl-v">The Sun</span> rises in the east and shines over <span class="hl-v">the Earth</span>.`,
+                        meaning: `Mặt trời (Sun), Trái đất (Earth), Bầu trời (sky)... là duy nhất và độc nhất vô nhị.`
+                    },
+                    {
+                        formula: `<span class="px-2 py-0.5 bg-purple-950 border border-purple-500/40 text-purple-400 font-extrabold rounded-md shadow-sm mr-1.5 font-mono">The</span> + Đứng trước số thứ tự và từ chỉ thứ tự`,
+                        ex: `He is <span class="hl-v">the first</span> person to reach <span class="hl-v">the last</span> room.`,
+                        meaning: `Số thứ tự (first, second, third...) và từ giới hạn chỉ vị trí (last, only) luôn cần 'the'.`
+                    },
+                    {
+                        formula: `<span class="px-2 py-0.5 bg-purple-950 border border-purple-500/40 text-purple-400 font-extrabold rounded-md shadow-sm mr-1.5 font-mono">The</span> + Tính từ = Danh từ chỉ một tập hợp người số nhiều`,
+                        ex: `<span class="hl-v">The unemployed</span> are helped by <span class="hl-v">the rich</span>.`,
+                        meaning: `The unemployed (những người thất nghiệp), the rich (những người giàu) đóng vai trò danh từ số nhiều.`
+                    }
+                ]
+            },
+            'definite_2': {
+                title: "5. Mạo từ xác định (The) - Phần 2",
+                desc: "Dùng trước tên nhạc cụ (sau 'play'), địa điểm công cộng, tên gia đình ở dạng số nhiều, sông biển đại dương sa mạc, phương hướng và cấu trúc 'N + of + N'.",
+                rules: [
+                    {
+                        formula: `<span class="px-2 py-0.5 bg-purple-950 border border-purple-500/40 text-purple-400 font-extrabold rounded-md shadow-sm mr-1.5 font-mono">The</span> + Tên quốc gia liên bang, đặc biệt có chữ "United" hoặc tận cùng bằng "-s"`,
+                        ex: `Maria comes from <span class="hl-v">the United States</span> and <span class="hl-v">the Philippines</span>.`,
+                        meaning: `Các nước cấu thành từ nhiều tiểu bang/hòn đảo (The USA, The UK, The Philippines) cần dùng 'the'.`
+                    },
+                    {
+                        formula: `<span class="px-2 py-0.5 bg-purple-950 border border-purple-500/40 text-purple-400 font-extrabold rounded-md shadow-sm mr-1.5 font-mono">The</span> + Tên nhạc cụ khi đứng sau động từ "play"`,
+                        ex: `My daughter likes playing <span class="hl-v">the piano</span> and <span class="hl-v">the guitar</span>.`,
+                        meaning: `Quy tắc bắt buộc: Động từ play + mạo từ 'the' + tên nhạc cụ.`
+                    },
+                    {
+                        formula: `<span class="px-2 py-0.5 bg-purple-950 border border-purple-500/40 text-purple-400 font-extrabold rounded-md shadow-sm mr-1.5 font-mono">The</span> + Tên của các địa điểm công cộng quen thuộc`,
+                        ex: `We went to <span class="hl-v">the cinema</span> near <span class="hl-v">the library</span>.`,
+                        meaning: `Địa điểm công cộng quen thuộc (the cinema, the post office, the park, the station) dùng 'the'.`
+                    },
+                    {
+                        formula: `<span class="px-2 py-0.5 bg-purple-950 border border-purple-500/40 text-purple-400 font-extrabold rounded-md shadow-sm mr-1.5 font-mono">The</span> + Tên họ ở dạng số nhiều = Cả gia đình nhà họ`,
+                        ex: `<span class="hl-v">The Smiths</span> are having dinner with the Kents.`,
+                        meaning: `The Smiths = Cả gia đình nhà Smith (gồm vợ chồng, con cái).`
+                    }
+                ]
+            },
+            'definite_3': {
+                title: "6. Mạo từ 'The' với địa danh (Trường học, Bệnh viện...)",
+                desc: "Dành riêng cho school, hospital, church, prison: KHÔNG dùng 'the' khi đi đúng mục đích chính (đi học, đi khám, đi lễ, đi tù). DÙNG 'the' khi đi vì mục đích khác (thăm nom, sửa chữa, gặp gỡ).",
+                rules: [
+                    {
+                        formula: `<span class="px-2 py-0.5 bg-purple-950 border border-purple-500/40 text-purple-400 font-extrabold rounded-md shadow-sm mr-1.5 font-mono">The</span> + Sông, biển, đại dương, sa mạc, dãy núi`,
+                        ex: `They crossed <span class="hl-v">the Sahara</span> to sail the <span class="hl-v">Atlantic Ocean</span>.`,
+                        meaning: `Tên riêng địa lý quy mô lớn như sông, biển, sa mạc, dãy núi bắt buộc phải có 'the'.`
+                    },
+                    {
+                        formula: `<span class="px-2 py-0.5 bg-purple-950 border border-purple-500/40 text-purple-400 font-extrabold rounded-md shadow-sm mr-1.5 font-mono">The</span> + Danh từ + OF + Danh từ`,
+                        ex: `<span class="hl-v">The driver of</span> the car was not hurt in the accident.`,
+                        meaning: `Cấu trúc 'N + of + N' giới hạn đối tượng nên bắt buộc dùng mạo từ xác định 'the'.`
+                    },
+                    {
+                        formula: `<span class="px-2 py-0.5 bg-purple-950 border border-purple-500/40 text-purple-400 font-extrabold rounded-md shadow-sm mr-1.5 font-mono">The</span> / <span class="px-2 py-0.5 bg-slate-900 border border-slate-700/60 text-slate-400 font-extrabold rounded-md shadow-sm mr-1.5 font-mono">Ø</span> + hospital / school / church / prison`,
+                        ex: `Mrs. Lan went to <span class="hl-v">the school</span> to meet her daughter who is in <span class="hl-v">Ø school</span>.`,
+                        meaning: `Bà Lan đến trường để gặp người thân (mục đích phụ -> dùng THE). Con bà ở trường để học tập (mục đích chính -> dùng Ø).`
+                    },
+                    {
+                        formula: `<span class="px-2 py-0.5 bg-purple-950 border border-purple-500/40 text-purple-400 font-extrabold rounded-md shadow-sm mr-1.5 font-mono">The</span> + Trong các cụm từ chỉ vị trí / giới hạn thời gian cố định`,
+                        ex: `The shop is in <span class="hl-v">the middle of</span> the street, at <span class="hl-v">the end of</span> the block.`,
+                        meaning: `Các cụm từ cố định: in the middle of, at the end of, at the top of, at the age of...`
+                    }
+                ]
+            },
+            'zero_article': {
+                title: "7. Không dùng mạo từ (Ø - Zero Article)",
+                desc: "Tuyệt đối không dùng mạo từ trong các tình huống tổng quát: môn học, môn thể thao, danh từ số nhiều chung chung, danh từ không đếm được, phương tiện giao thông sau 'by'.",
+                rules: [
+                    {
+                        formula: `<span class="px-2 py-0.5 bg-slate-900 border border-slate-700/60 text-slate-400 font-extrabold rounded-md shadow-sm mr-1.5 font-mono">Ø</span> + Tên môn học, môn thể thao, màu sắc`,
+                        ex: `They are playing <span class="hl-v">Ø football</span> after <span class="hl-v">Ø English</span> class.`,
+                        meaning: `Môn học (English, Maths...) và môn thể thao (football, basketball...) không đi kèm mạo từ.`
+                    },
+                    {
+                        formula: `<span class="px-2 py-0.5 bg-slate-900 border border-slate-700/60 text-slate-400 font-extrabold rounded-md shadow-sm mr-1.5 font-mono">Ø</span> + Tên các bữa ăn, thứ, ngày, tháng, mùa (chung chung)`,
+                        ex: `I usually eat <span class="hl-v">Ø breakfast</span> early on <span class="hl-v">Ø Sunday</span>.`,
+                        meaning: `Bữa ăn (breakfast, lunch, dinner), thứ ngày tháng và các mùa khi nói chung chung dùng Ø.`
+                    },
+                    {
+                        formula: `<span class="px-2 py-0.5 bg-slate-900 border border-slate-700/60 text-slate-400 font-extrabold rounded-md shadow-sm mr-1.5 font-mono">Ø</span> + Tên quốc gia thường, châu lục, đỉnh núi đơn, hồ, đường phố`,
+                        ex: `We traveled to <span class="hl-v">Ø China</span> and climbed <span class="hl-v">Ø Fansipan mountain</span>.`,
+                        meaning: `Quốc gia thường (China, France), Châu lục (Europe), núi đơn (Fansipan), đường phố không có 'the'.`
+                    },
+                    {
+                        formula: `<span class="px-2 py-0.5 bg-slate-900 border border-slate-700/60 text-slate-400 font-extrabold rounded-md shadow-sm mr-1.5 font-mono">Ø</span> + Danh từ không đếm được, danh từ số nhiều (khi nói chung chung)`,
+                        ex: `I don't like <span class="hl-v">Ø cats</span> and I never drink <span class="hl-v">Ø milk</span>.`,
+                        meaning: `Chỉ loài mèo nói chung (số nhiều) và sữa nói chung (không đếm được) không bao giờ dùng mạo từ.`
+                    }
+                ]
+            }
+        };
+
+        // ==========================================
+        // DỮ LIỆU BÀI TẬP (100 CÂU TỪ PDF) - BỔ SUNG NGUYÊN VĂN CHI TIẾT
+        // ==========================================
+        const exerciseData = {
+            ex1: [
+                parseFill('1', "My sister often goes to {/Ø/zero} church by {/Ø/zero} bus. || <b>Giải thích chi tiết:</b><br/>+ Không sử dụng mạo từ trước <b>'church'</b> vì mục đích đi đến nhà thờ để cầu nguyện hoặc làm lễ (đi đúng mục đích chính), trường hợp sử dụng <i>'go to the church'</i> khi ta muốn nói đi đến nhà thờ nhưng để làm việc khác.<br/>+ Không sử dụng mạo từ trước tên của các phương tiện giao thông, khi đứng sau giới từ <b>'by'</b>."),
+                parseFill('2', "Mel's mother is in {/Ø/zero} hospital, so we went to visit her last night. || <b>Giải thích chi tiết:</b><br/>(Mẹ của Mel đang nằm viện, vì vậy tối hôm qua chúng tôi đã vào viện để thăm bà ấy.) Trong trường hợp này, mẹ của Mel nằm viện điều trị (mục đích chính) nên không sử dụng mạo từ trước danh từ <b>'hospital'</b>."),
+                parseFill('3', "Rita is studying {/Ø/zero} English and {/Ø/zero} Maths this semester. || <b>Giải thích chi tiết:</b><br/>Không sử dụng mạo từ trước tên của các môn học (English, Maths)."),
+                parseFill('4', "Do you know {the} man who is waiting for the bus over there? || <b>Giải thích chi tiết:</b><br/>Dùng mạo từ xác định <b>'the'</b> trước 'man' vì danh từ này đã được xác định cụ thể bởi một mệnh đề quan hệ ở ngay phía sau là <i>'who is waiting for the bus over there'</i>."),
+                parseFill('5', "Please give me {a} cup of {/Ø/zero} coffee with {/Ø/zero} cream and {/Ø/zero} sugar. || <b>Giải thích chi tiết:</b><br/>+ <b>'A cup'</b> vì mạo từ 'a' ở đây dùng để định lượng (một cốc) và 'cup' là danh từ số ít đếm được.<br/>+ Phần còn lại không sử dụng mạo từ (Ø) vì <i>'coffee, cream, sugar'</i> là những danh từ không đếm được và chưa được xác định cụ thể trong câu."),
+                parseFill('6', "{The} big books which are on {the} table are for my history class. || <b>Giải thích chi tiết:</b><br/>+ Dùng <b>'the'</b> trước danh từ số nhiều 'big books' vì cụm này đã được giới hạn và xác định rõ bởi một mệnh đề quan hệ ở phía sau <i>'which are on the table'</i>.<br/>+ <i>'on the table'</i> là một cụm từ chỉ vị trí cụ thể đã được xác định sẵn."),
+                parseFill('7', "My {/Ø/zero} car is four years old, and it still runs well. || <b>Giải thích chi tiết:</b><br/>Không sử dụng bất kỳ mạo từ nào đứng sau tính từ sở hữu (<b>'my'</b>, 'your', 'his', 'her'...)."),
+                parseFill('8', "There are only {a} few seats for tonight's musical. || <b>Giải thích chi tiết:</b><br/>Dùng mạo từ <b>'a'</b> đứng trước 'few' vì <i>'a few'</i> (một vài, một ít) là một cụm từ chỉ định lượng cố định đi với danh từ số nhiều."),
+                parseFill('9', "{The} chair that you are sitting in is broken. || <b>Giải thích chi tiết:</b><br/>Sử dụng mạo từ xác định <b>'the'</b> vì danh từ 'chair' (ghế ngồi) đã được xác định cụ thể bởi mệnh đề quan hệ <i>'that you are sitting in'</i>."),
+                parseFill('10', "The Civil War was fought in {the} United States between 1861 and 1865. || <b>Giải thích chi tiết:</b><br/>Sử dụng mạo từ <b>'the'</b> trước <i>'United States'</i> (Hợp chủng quốc Hoa Kỳ) vì đây là quốc gia có cấu trúc đặc biệt được thành lập từ nhiều bang liên kết."),
+                parseFill('11', "We went by {/Ø/zero} train to the west of England. || <b>Giải thích chi tiết:</b><br/>Không sử dụng mạo từ trước tên các phương tiện giao thông khi chúng đứng sau giới từ chỉ phương thức <b>'by'</b> (by train, by car, by bus)."),
+                parseFill('12', "{The} people who live in {/Ø/zero} Scotland are called the Scots. || <b>Giải thích chi tiết:</b><br/>+ Sử dụng mạo từ <b>'the'</b> trước danh từ 'people' vì danh từ này đã được xác định rõ bởi mệnh đề quan hệ <i>'who live in Scotland'</i>.<br/>+ Không sử dụng mạo từ trước tên đất nước thông thường <i>'Scotland'</i>."),
+                parseFill('13', "This house is very nice. Has it got {a} garden? || <b>Giải thích chi tiết:</b><br/>Dùng mạo từ không xác định <b>'a'</b> trước danh từ số ít đếm được 'garden' khi nó được nhắc đến lần đầu tiên và mang ý nghĩa chung là 'một cái vườn'."),
+                parseFill('14', "There isn't {an} airport near where I live. {The} nearest airport is 70 miles away. || <b>Giải thích chi tiết:</b><br/>+ Sử dụng mạo từ <b>'an'</b> vì 'airport' bắt đầu bằng một nguyên âm và mang ý nghĩa là 'một sân bay' (nhắc lần đầu).<br/>+ Sử dụng <b>'The'</b> ở vế sau vì đứng trước tính từ so sánh bậc nhất <i>'nearest'</i>."),
+                parseFill('15', "Did you have {a} nice holiday? Yes, It was {the} best holiday I've ever had. || <b>Giải thích chi tiết:</b><br/>+ Dùng mạo từ <b>'a'</b> ở vế đầu vì 'holiday' là danh từ số ít đếm được, được nhắc tới lần đầu và chưa xác định.<br/>+ Dùng mạo từ <b>'the'</b> ở vế sau trước 'best holiday' vì đây là cấu trúc so sánh hơn nhất."),
+                parseFill('16', "Mai always plays {the} piano whenever she has free time. || <b>Giải thích chi tiết:</b><br/>Dùng mạo từ xác định <b>'the'</b> trước tên của các loại nhạc cụ khi nó đứng sau động từ chơi nhạc cụ <b>'play'</b> (play the piano, play the guitar)."),
+                parseFill('17', "My daughter was born on {the} fifth of January. || <b>Giải thích chi tiết:</b><br/>Sử dụng mạo từ <b>'the'</b> trước từ chỉ số thứ tự (the first, the second, the fifth...)."),
+                parseFill('18', "Yesterday I went to {/Ø/zero} school by {/Ø/zero} bus because my bike had been broken down. || <b>Giải thích chi tiết:</b><br/>+ Không sử dụng mạo từ khi đi học (go to school - đúng mục đích chính).<br/>+ Không dùng mạo từ trong cụm phương tiện giao thông đứng sau giới từ 'by' (by bus)."),
+                parseFill('19', "It takes me {an} hour to finish my work. || <b>Giải thích chi tiết:</b><br/>Sử dụng mạo từ <b>'an'</b> vì 'hour' là danh từ số ít đếm được bắt đầu bằng một âm nguyên âm (chữ 'h' trong 'hour' là âm câm, nên âm phát ra đầu tiên là nguyên âm 'o')."),
+                parseFill('20', "She used to have {a} cat and {a} dog but {the} dog died. || <b>Giải thích chi tiết:</b><br/>Sử dụng mạo từ không xác định <b>'a'</b> cho 'cat' và 'dog' ở vế đầu vì được nhắc tới lần đầu tiên. Về sau ta sử dụng mạo từ xác định <b>'the'</b> cho 'dog' vì con chó này lúc này đã được nhắc tới lần thứ hai." )
+            ],
+            ex2: [
+                parseFill('1', "English is spoken all over {the} world. || <b>Giải thích chi tiết:</b><br/>Sử dụng mạo từ xác định <b>'the'</b> vì 'world' (thế giới) là danh từ chỉ vật thể duy nhất, độc nhất trên đời."),
+                parseFill('2', "{The} deaf are unable to hear anything. || <b>Giải thích chi tiết:</b><br/>Cấu trúc: <b>'The + Tính từ'</b> tạo thành danh từ tập hợp chỉ một nhóm người ở dạng số nhiều (The deaf: những người khiếm thính)."),
+                parseFill('3', "I like studying {/Ø/zero} Maths best. || <b>Giải thích chi tiết:</b><br/>Không sử dụng mạo từ trước tên của các môn học trong nhà trường (Maths, Chemistry, Physics...)."),
+                parseFill('4', "People all over the world like {/Ø/zero} football. || <b>Giải thích chi tiết:</b><br/>Không sử dụng mạo từ trước tên các môn thể thao (football, tennis, basketball...)."),
+                parseFill('5', "{/Ø/zero} tea is produced in Thai Nguyen. || <b>Giải thích chi tiết:</b><br/>Không sử dụng mạo từ trước danh từ không đếm được ('tea') khi đang nói về một chất liệu, hàng hóa chung chung, chưa xác định."),
+                parseFill('6', "I wish today were on {/Ø/zero} Sunday. || <b>Giải thích chi tiết:</b><br/>Không sử dụng mạo từ trước tên các thứ trong tuần (Monday, Sunday...)."),
+                parseFill('7', "I often have {/Ø/zero} breakfast at 6:00 pm and {/Ø/zero} lunch at 11:00 pm. || <b>Giải thích chi tiết:</b><br/>Không sử dụng mạo từ trước tên các bữa ăn trong ngày (breakfast, lunch, dinner)."),
+                parseFill('8', "She gave me {an} apple and gave Lan 2 {/Ø/zero} apples. || <b>Giải thích chi tiết:</b><br/>+ Dùng <b>'an'</b> ở vế đầu vì 'apple' là danh từ số ít bắt đầu bằng nguyên âm 'a'.<br/>+ Vế sau không dùng mạo từ vì 'apples' là danh từ số nhiều đã có số đếm '2' đứng trước bổ nghĩa."),
+                parseFill('9', "{The} Smiths are going to Halong Bay next summer. || <b>Giải thích chi tiết:</b><br/>Sử dụng mạo từ <b>'the'</b> trước tên họ ở dạng số nhiều (Smiths) để chỉ toàn bộ thành viên trong gia đình nhà Smiths."),
+                parseFill('10', "If I won the lottery, first I would buy {a} piece of land in the country. || <b>Giải thích chi tiết:</b><br/>Dùng mạo từ <b>'a'</b> trong cấu trúc đo lường, định lượng quen thuộc: <i>'a piece of something'</i> (một mảnh, một miếng gì đó)."),
+                parseFill('11', "This morning I bought a newspaper and {a} magazine. {The} newspaper is in my bag but I don't know where I put {the} magazine. || <b>Giải thích chi tiết:</b><br/>+ Ở câu đầu tiên, 'magazine' được nhắc tới lần đầu nên dùng mạo từ không xác định <b>'a'</b>.<br/>+ Ở câu thứ hai, dùng <b>'the'</b> cho cả 'newspaper' và 'magazine' vì chúng đã được xác định cụ thể thông qua câu nói trước đó."),
+                parseFill('12', "{The} Wayle is {a} small river that cuts across {the} park near my house. || <b>Giải thích chi tiết:</b><br/>+ Dùng mạo từ xác định <b>'the'</b> trước 'Wayle' vì đây là tên của một dòng sông.<br/>+ Dùng mạo từ không xác định <b>'a'</b> trước 'small river' khi nhắc lần đầu mang nghĩa 'một con sông'.<br/>+ Dùng <b>'the'</b> trước 'park' vì công viên này đã được xác định rõ bởi cụm giới từ chỉ vị trí <i>'near my house'</i>."),
+                parseFill('13', "Maria comes from {the} United States. She is {an} American girl. || <b>Giải thích chi tiết:</b><br/>+ Bắt buộc dùng mạo từ <b>'the'</b> trước quốc gia liên bang <i>'United States'</i>.<br/>+ Dùng mạo từ không xác định <b>'an'</b> trước cụm danh từ bắt đầu bằng âm nguyên âm 'American girl'."),
+                parseFill('14', "The boy said: \"{The} Moon is bigger than {the} Earth.\" || <b>Giải thích chi tiết:</b><br/>Dùng mạo từ xác định <b>'the'</b> cho 'Moon' (Mặt trăng) và 'Earth' (Trái đất) vì đây là các thiên thể duy nhất, độc nhất trong vũ trụ."),
+                parseFill('15', "I bought {a} car last week. {The} car is over there. || <b>Giải thích chi tiết:</b><br/>+ Dùng mạo từ <b>'a'</b> ở câu đầu vì 'car' là danh từ số ít, nhắc đến lần đầu tiên.<br/>+ Dùng mạo từ xác định <b>'the'</b> ở câu sau vì 'car' lúc này được nhắc tới lần thứ hai, người nghe đã biết rõ chiếc xe nào."),
+                parseFill('16', "I need {a} few apples but {a} lot of suggar. || <b>Giải thích chi tiết:</b><br/>Sử dụng mạo từ không xác định <b>'a'</b> trong các cấu trúc chỉ lượng cố định: <i>'a few'</i> (một vài) và <i>'a lot of'</i> (nhiều)."),
+                parseFill('17', "Where is {the} nearest shop? There is one at {the} end of this street. || <b>Giải thích chi tiết:</b><br/>+ Dùng mạo từ <b>'the'</b> đứng trước tính từ so sánh bậc nhất 'nearest'.<br/>+ Dùng mạo từ xác định <b>'the'</b> trong cụm từ chỉ vị trí cố định: <i>'at the end of'</i> (ở phía cuối của cái gì)."),
+                parseFill('18', "There are 2 cars parked outside: {a} blue one and {a} grey one. {The} blue one belongs to my neighbours and I don't know who {the} owner of {the} grey one is. || <b>Giải thích chi tiết:</b><br/>+ Dùng mạo từ không xác định <b>'a'</b> ở câu đầu vì xe màu xanh/xám mới được đề cập lần đầu.<br/>+ Ở câu sau, dùng mạo từ <b>'the'</b> cho các đối tượng đã được định vị rõ ở câu trước, đồng thời dùng mạo từ xác định trước danh từ 'owner' do đứng trước cấu trúc giới hạn 'N + of + N'."),
+                parseFill('19', "My friends live in {an} old house in {a} small village. There is {a} beautiful garden behind {the} house. I would like to have {a} garden like that. || <b>Giải thích chi tiết:</b><br/>+ Dùng <b>'an'</b> trước 'old house' vì 'old' bắt đầu bằng nguyên âm.<br/>+ 'village' và 'garden' nhắc lần đầu dùng mạo từ <b>'a'</b>.<br/>+ Ở câu thứ 2, dùng <b>'the'</b> trước 'house' vì đã được nhắc ở câu 1.<br/>+ Ở câu thứ 3, dù nhắc lại 'garden' nhưng mang ý nghĩa là 'một' (một chiếc vườn giống vậy) nên vẫn dùng mạo từ <b>'a'</b>."),
+                parseFill('20', "What did you eat for {/Ø/zero} breakfast this morning? || <b>Giải thích chi tiết:</b><br/>Không sử dụng mạo từ (Ø) đứng trước tên của các bữa ăn trong ngày (breakfast)." )
+            ],
+            ex3: [
+                parseFill('1', "John and Mary went to {/Ø/zero} school yesterday and then studied in {the} library before returning home. || <b>Giải thích chi tiết:</b><br/>+ Không sử dụng mạo từ trước 'school' khi đi học đúng mục đích chính.<br/>+ Sử dụng mạo từ xác định <b>'the'</b> trước 'library' vì đây là địa điểm công cộng cụ thể."),
+                parseFill('2', "On our trip to {/Ø/zero} Spain, we crossed {the} Atlantic Ocean. || <b>Giải thích chi tiết:</b><br/>+ Không dùng mạo từ trước quốc gia thông thường <i>'Spain'</i>.<br/>+ Bắt buộc sử dụng mạo từ xác định <b>'the'</b> trước tên của các đại dương (Atlantic Ocean)."),
+                parseFill('3', "Rita plays {the} violin and her sister plays {the} guitar. || <b>Giải thích chi tiết:</b><br/>Bắt buộc sử dụng mạo từ xác định <b>'the'</b> trước tên của các loại nhạc cụ khi chúng đứng sau động từ chơi nhạc <b>'play'</b>."),
+                parseFill('4', "{The} farmers who are working hard on their land almost get nothing for their lifetime. || <b>Giải thích chi tiết:</b><br/>Sử dụng mạo từ xác định <b>'the'</b> trước danh từ 'farmers' vì nhóm người này đã được xác định rõ bởi mệnh đề quan hệ bổ nghĩa ở phía sau <i>'who are working hard on their land'</i>."),
+                parseFill('5', "David played {/Ø/zero} basketball and {/Ø/zero} baseball at {the} Boy's club this year. || <b>Giải thích chi tiết:</b><br/>+ Không sử dụng mạo từ đứng trước tên của các môn thể thao (basketball, baseball).<br/>+ Sử dụng mạo từ xác định <b>'the'</b> khi nhắc đến câu lạc bộ cụ thể đã được xác định."),
+                parseFill('6', "The political science class is taking {a} trip to {/Ø/zero} France in {/Ø/zero} Spring. || <b>Giải thích chi tiết:</b><br/>+ Dùng mạo từ không xác định <b>'a'</b> trong cụm từ <i>'take a trip'</i> (đi du lịch, đi một chuyến đi).<br/>+ Không dùng mạo từ trước tên quốc gia thông thường (France) và trước tên các mùa trong năm khi nói chung chung (Spring)."),
+                parseFill('7', "Last night there was {a} bird singing outside my house. || <b>Giải thích chi tiết:</b><br/>Dùng mạo từ không xác định <b>'a'</b> vì danh từ 'bird' là danh từ số ít đếm được, chưa xác định và được nhắc tới lần đầu tiên."),
+                parseFill('8', "She would like to enjoy {the} Sun rising, so she often gets up early. || <b>Giải thích chi tiết:</b><br/>Sử dụng mạo từ xác định <b>'the'</b> trước danh từ 'Sun' (Mặt trời) vì đây là vật thể duy nhất, độc nhất vô nhị."),
+                parseFill('9', "He is {an} honest person. || <b>Giải thích chi tiết:</b><br/>Sử dụng mạo từ không xác định <b>'an'</b> vì 'honest' bắt đầu bằng chữ cái 'h' câm, âm đọc thực tế bắt đầu bằng một nguyên âm (/ˈɒnɪst/)."),
+                parseFill('10', "My father went to {the} sea when he was 14. || <b>Giải thích chi tiết:</b><br/>Bắt buộc sử dụng mạo từ xác định <b>'the'</b> trong cụm từ chỉ vị trí địa lý <i>'go to the sea'</i> (đi biển)."),
+                parseFill('11', "When do you hope to go to {/Ø/zero} university? || <b>Giải thích chi tiết:</b><br/>Không sử dụng mạo từ trước 'university' khi nói về mục đích đi học đại học (đi đúng mục đích chính)."),
+                parseFill('12', "He is {a} one-eyed man. || <b>Giải thích chi tiết:</b><br/>Trường hợp ngoại lệ đặc biệt: Mặc dù 'one-eyed' bắt đầu bằng chữ cái nguyên âm 'o', nhưng âm đọc thực tế bắt đầu bằng phụ âm /w/ (/wʌn/), do đó dùng mạo từ không xác định <b>'a'</b>."),
+                parseFill('13', "There is {a} useful method of learning English. || <b>Giải thích chi tiết:</b><br/>Trường hợp ngoại lệ: Mặc dù 'useful' bắt đầu bằng chữ cái nguyên âm 'u', nhưng nó được phát âm là phụ âm /j/ (/ˈjuːsfl/), do đó ta sử dụng mạo từ không xác định <b>'a'</b>."),
+                parseFill('14', "I've got {an} uncle. || <b>Giải thích chi tiết:</b><br/>Sử dụng mạo từ không xác định <b>'an'</b> vì danh từ số ít đếm được 'uncle' bắt đầu bằng âm nguyên âm /ʌ/."),
+                parseFill('15', "Your shoes are under {the} bed. || <b>Giải thích chi tiết:</b><br/>Sử dụng mạo từ xác định <b>'the'</b> trước các danh từ chỉ đồ đạc, nội thất trong gia đình mà hai bên đều biết rõ vị trí."),
+                parseFill('16', "There is a strike at {the} hospital. || <b>Giải thích chi tiết:</b><br/>Sử dụng mạo từ xác định <b>'the'</b> để định vị cụ thể địa điểm xảy ra cuộc đình công (tại một bệnh viện xác định)."),
+                parseFill('17', "There is {an} onion left in the fridge. || <b>Giải thích chi tiết:</b><br/>Sử dụng mạo từ không xác định <b>'an'</b> vì danh từ số ít đếm được 'onion' bắt đầu bằng âm nguyên âm /ʌ/."),
+                parseFill('18', "There is a splendid (long lay) view of {/Ø/zero} Lake Geneva from his hotel. || <b>Giải thích chi tiết:</b><br/>Tuyệt đối không sử dụng mạo từ đứng trước tên riêng của các hồ nước đơn lẻ (Lake Geneva)."),
+                parseFill('19', "She is {a} nurse, so her work is to take care of {the} sick. || <b>Giải thích chi tiết:</b><br/>+ Dùng mạo từ <b>'a'</b> trước 'nurse' là danh từ số ít chỉ nghề nghiệp.<br/>+ Dùng cấu trúc <b>'the + tính từ'</b> để chỉ tập hợp người ở số nhiều (the sick: những người bệnh)."),
+                parseFill('20', "Summer is {the} warmest season but {the} summer of 1971 was unusually cool. || <b>Giải thích chi tiết:</b><br/>+ Sử dụng mạo từ xác định <b>'the'</b> đứng trước tính từ so sánh bậc nhất 'warmest'.<br/>+ Sử dụng mạo từ <b>'the'</b> ở vế sau vì 'summer' lúc này đã được xác định cụ thể chính xác là mùa hè của riêng năm 1971." )
+            ],
+            ex4: [
+                parseFill('1', "{The} blind are {the} people who can't see anything. || <b>Giải thích chi tiết:</b><br/>+ Cấu trúc <i>'The + tính từ'</i> tạo thành danh từ chỉ tập hợp người ở dạng số nhiều (The blind: những người khiếm thị).<br/>+ Danh từ số nhiều 'people' đã được giới hạn và xác định rõ bởi mệnh đề quan hệ bổ nghĩa ở phía sau."),
+                parseFill('2', "{The} deaf are {the} people who can't hear anything. || <b>Giải thích chi tiết:</b><br/>+ Cấu trúc <i>'The + tính từ'</i> tạo thành danh từ chỉ tập hợp người ở dạng số nhiều (The deaf: những người điếc).<br/>+ Danh từ số nhiều 'people' được xác định bởi mệnh đề quan hệ ở ngay phía sau nên dùng mạo từ xác định."),
+                parseFill('3', "My hometown is on the bank of {the} Hong river. || <b>Giải thích chi tiết:</b><br/>Bắt buộc sử dụng mạo từ xác định <b>'the'</b> trước tên riêng của các dòng sông (the Hong river - Sông Hồng)."),
+                parseFill('4', "Tung's father bought him {the} bicycle that he had wanted for his birthday. || <b>Giải thích chi tiết:</b><br/>Danh từ số ít đếm được 'bicycle' đã được xác định cụ thể bởi mệnh đề quan hệ ở ngay phía sau <i>'that he had wanted for his birthday'</i> nên bắt buộc dùng mạo từ xác định <b>'the'</b>."),
+                parseFill('5', "My mother goes to church in {the} morning. || <b>Giải thích chi tiết:</b><br/>Sử dụng mạo từ xác định <b>'the'</b> trong cụm từ chỉ các buổi trong ngày (in the morning, in the afternoon)."),
+                parseFill('6', "I eat {a} banana every day. || <b>Giải thích chi tiết:</b><br/>Dùng mạo từ không xác định <b>'a'</b> trước danh từ số ít đếm được 'banana' khi nhắc đến lần đầu tiên và chưa xác định cụ thể."),
+                parseFill('7', "Harry is a sailor. He spends most of his life at {the} sea. || <b>Giải thích chi tiết:</b><br/>Sử dụng mạo từ xác định <b>'the'</b> trước danh từ 'sea' trong cụm từ cố định chỉ vị trí <i>'at the sea'</i>."),
+                parseFill('8', "There are billions of stars in {the} space. || <b>Giải thích chi tiết:</b><br/>Danh từ 'space' mang ý nghĩa là vũ trụ (độc nhất vô nhị) nên bắt buộc đi kèm mạo từ xác định <b>'the'</b>."),
+                parseFill('9', "He tried to park his {/Ø/zero} car but the space wasn't large enough. || <b>Giải thích chi tiết:</b><br/>Tuyệt đối không sử dụng mạo từ đứng sau tính từ sở hữu (<b>'his'</b>)."),
+                parseFill('10', "We had {/Ø/zero} dinner in a restaurant. || <b>Giải thích chi tiết:</b><br/>Không sử dụng mạo từ trước tên riêng của các bữa ăn trong ngày khi nói chung chung (dinner)."),
+                parseFill('11', "We had {a} meal in a restaurant. || <b>Giải thích chi tiết:</b><br/>Sử dụng mạo từ không xác định <b>'a'</b> trước danh từ số ít đếm được 'meal' khi nó mang ý nghĩa khái quát là 'một bữa ăn'."),
+                parseFill('12', "{/Ø/zero} rose is my favourite color. || <b>Giải thích chi tiết:</b><br/>(Màu hồng hoa hồng là màu sắc yêu thích của tôi.) Không sử dụng mạo từ trước danh từ chỉ màu sắc."),
+                parseFill('13', "When was {the} computer invented? || <b>Giải thích chi tiết:</b><br/>Sử dụng mạo từ xác định <b>'the'</b> trước danh từ số ít chỉ một phát minh công nghệ chung mà cả thế giới đều biết."),
+                parseFill('14', "My daughter plays {the} piano very well. || <b>Giải thích chi tiết:</b><br/>Sử dụng mạo từ xác định <b>'the'</b> trước tên của các loại nhạc cụ khi đứng sau động từ chơi nhạc <b>'play'</b>."),
+                parseFill('15', "Mary loves {/Ø/zero} flowers. || <b>Giải thích chi tiết:</b><br/>Không sử dụng mạo từ trước danh từ số nhiều 'flowers' khi đang nói về hoa nói chung (chưa xác định cụ thể loại hoa nào)."),
+                parseFill('16', "Jill went to {the} hospital to see her friend. || <b>Giải thích chi tiết:</b><br/>Sử dụng mạo từ xác định <b>'the'</b> trước 'hospital' vì mục đích đi đến bệnh viện của Jill là để thăm người bạn (mục đích phụ), không phải đi điều trị bệnh (mục đích chính)."),
+                parseFill('17', "Mrs. Lan went to {the} school to meet her son's daughter. || <b>Giải thích chi tiết:</b><br/>Sử dụng mạo từ xác định <b>'the'</b> vì mục đích đến trường của bà Lan là để gặp cháu gái (mục đích phụ), không phải để học tập (mục đích chính)."),
+                parseFill('18', "Carol went to {the} prison to meet her brother. || <b>Giải thích chi tiết:</b><br/>Sử dụng mạo từ xác định <b>'the'</b> vì mục đích đến nhà tù của Carol là để thăm người thân (mục đích phụ), không phải do bị bắt giam cải tạo (mục đích chính)."),
+                parseFill('19', "Sandra works at a big hospital. She's {a} nurse. || <b>Giải thích chi tiết:</b><br/>Sử dụng mạo từ không xác định <b>'a'</b> trước danh từ số ít đếm được chỉ nghề nghiệp nói chung (nurse)."),
+                parseFill('20', "She works six days {a} week. || <b>Giải thích chi tiết:</b><br/>Sử dụng mạo từ không xác định <b>'a'</b> trước danh từ 'week' khi mang ý nghĩa đo lường tần suất là 'một' (một tuần)." )
+            ],
+            ex5: [
+                parseFill('1', "{The} Sun is a star. || <b>Giải thích chi tiết:</b><br/>Sử dụng mạo từ xác định <b>'the'</b> trước danh từ 'Sun' (Mặt trời) vì đây là vật thể duy nhất, độc nhất vô nhị trong hệ mặt trời."),
+                parseFill('2', "What did you have for {/Ø/zero} breakfast this morning? || <b>Giải thích chi tiết:</b><br/>Không sử dụng mạo từ đứng trước tên của các bữa ăn trong ngày khi nói chung chung (breakfast)."),
+                parseFill('3', "London is {the} capital of England. || <b>Giải thích chi tiết:</b><br/>Sử dụng mạo từ xác định <b>'the'</b> trước 'capital' (thủ đô) vì mỗi quốc gia chỉ có duy nhất một thủ đô xác định."),
+                parseFill('4', "When was {the} telephone invented? || <b>Giải thích chi tiết:</b><br/>Sử dụng mạo từ xác định <b>'the'</b> trước danh từ số ít chỉ một phát minh công nghệ chung được phát minh (telephone)."),
+                parseFill('5', "We visited {/Ø/zero} Canada and {the} United States two years ago. || <b>Giải thích chi tiết:</b><br/>+ Không sử dụng mạo từ trước tên quốc gia thông thường <i>'Canada'</i>.<br/>+ Bắt buộc sử dụng mạo từ xác định <b>'the'</b> trước quốc gia liên bang, tập hợp bang đặc biệt như <i>'United States'</i>."),
+                parseFill('6', "We haven't been to {the} cinema for years. || <b>Giải thích chi tiết:</b><br/>Sử dụng mạo từ xác định <b>'the'</b> trước 'cinema' (rạp chiếu phim) theo quy tắc sử dụng 'the' trước các địa điểm công cộng quen thuộc."),
+                parseFill('7', "Do you need {an} umbrella? || <b>Giải thích chi tiết:</b><br/>Sử dụng mạo từ không xác định <b>'an'</b> vì danh từ số ít đếm được 'umbrella' bắt đầu bằng âm nguyên âm /ʌ/."),
+                parseFill('8', "{An} injured man was taken to {/Ø/zero} hospital. || <b>Giải thích chi tiết:</b><br/>+ Sử dụng mạo từ không xác định <b>'an'</b> vì 'injured man' bắt đầu bằng nguyên âm 'i' và nhắc lần đầu.<br/>+ Không sử dụng mạo từ trước 'hospital' vì người đàn ông này được đưa vào bệnh viện để cấp cứu chữa trị bệnh (đúng mục đích chính)."),
+                parseFill('9', "She went out without {/Ø/zero} money. || <b>Giải thích chi tiết:</b><br/>Không sử dụng mạo từ trước danh từ không đếm được 'money' khi đang nói về tiền bạc nói chung, chưa xác định."),
+                parseFill('10', "Toshi speaks {/Ø/zero} Japanese at home. || <b>Giải thích chi tiết:</b><br/>Tuyệt đối không sử dụng mạo từ trước tên riêng của các ngôn ngữ khi nói về việc giao tiếp bằng ngôn ngữ đó (Japanese)."),
+                parseFill('11', "A man and a woman were standing outside my house. {The} man looked English but I think {the} woman was foreign. || <b>Giải thích chi tiết:</b><br/>Sử dụng mạo từ xác định <b>'the'</b> cho cả 'man' và 'woman' ở câu thứ hai vì hai danh từ này đã được nhắc đến cụ thể ở ngay câu thứ nhất (đã xác định đối tượng)."),
+                parseFill('12', "The Soviet Union was {the} first country to send a man into {the} space. || <b>Giải thích chi tiết:</b><br/>+ Sử dụng mạo từ xác định <b>'the'</b> đứng trước từ chỉ số thứ tự (the first).<br/>+ Sử dụng mạo từ xác định <b>'the'</b> trước danh từ chỉ sự độc nhất 'space' (vũ trụ)."),
+                parseFill('13', "Did you watch \"Titanic\" on {/Ø/zero} television or at {the} cinema? || <b>Giải thích chi tiết:</b><br/>+ Sử dụng cụm từ cố định không mạo từ <i>'on television'</i> khi nói về việc xem chương trình trên tivi.<br/>+ Sử dụng cụm cố định có mạo từ xác định <i>'at the cinema'</i> khi nói về việc xem phim tại rạp."),
+                parseFill('14', "After {/Ø/zero} lunch, we went for a walk by {the} sea. || <b>Giải thích chi tiết:</b><br/>+ Không sử dụng mạo từ trước tên bữa ăn (lunch).<br/>+ Sử dụng mạo từ xác định <b>'the'</b> trước danh từ biển trong cụm chỉ vị trí địa lý <i>'by the sea'</i>."),
+                parseFill('15', "Peru is {a} country in South America. {The} capital is Lima. || <b>Giải thích chi tiết:</b><br/>+ Dùng mạo từ không xác định <b>'a'</b> vì 'country' là danh từ số ít đếm được, nhắc lần đầu.<br/>+ Dùng mạo từ xác định <b>'the'</b> trước 'capital' (thủ đô) vì mỗi quốc gia chỉ có một thủ đô duy nhất."),
+                parseFill('16', "It was a beautiful day. {The} sun shone brightly in {the} sky. || <b>Giải thích chi tiết:</b><br/>Bắt buộc sử dụng mạo từ xác định <b>'the'</b> trước các danh từ chỉ thiên thể, vật thể duy nhất, độc nhất trong thiên nhiên là 'Sun' (Mặt trời) và 'sky' (bầu trời)."),
+                parseFill('17', "It is said that Robin Hood robbed {the} rich and gave the money to {the} poor. || <b>Giải thích chi tiết:</b><br/>Sử dụng cấu trúc <i>'The + tính từ'</i> tạo thành danh từ chỉ một tập hợp nhóm người ở số nhiều: <b>'the rich'</b> (những người giàu) và <b>'the poor'</b> (những người nghèo)."),
+                parseFill('18', "Life is not so easy for {the} unemployed. || <b>Giải thích chi tiết:</b><br/>Sử dụng cấu trúc <i>'The + tính từ'</i> tạo thành danh từ chỉ một tập hợp nhóm người ở số nhiều: <b>'the unemployed'</b> (những người thất nghiệp)."),
+                parseFill('19', "Many people were killed in the accident. The bodies of {the} dead were taken away. || <b>Giải thích chi tiết:</b><br/>Sử dụng cấu trúc <i>'The + tính từ'</i> tạo thành danh từ chỉ tập hợp nhóm người ở số nhiều: <b>'the dead'</b> (những người đã mất)."),
+                parseFill('20', "The butler (người quản gia) was {the} last person I suspected. || <b>Giải thích chi tiết:</b><br/>Sử dụng mạo từ xác định <b>'the'</b> trước từ chỉ thứ tự mang tính giới hạn cuối cùng (the last)." )
+            ]
+        };
+
+        // ==========================================
+        // COMPONENTS GIAO DIỆN LÝ THUYẾT (KHỐI CÔNG THỨC & VÍ DỤ SONG HÀNH)
+        // ==========================================
+        const TheorySection = ({ currentTab, setCurrentTab }) => {
+            const [hoveredRuleIdx, setHoveredRuleIdx] = useState(null);
+            const [clickedRuleIdx, setClickedRuleIdx] = useState(null);
+            
+            const tabs = [
+                { id: 'overview', label: '1. Tổng quan mạo từ' },
+                { id: 'indefinite', label: '2. Mạo từ không xác định (A/An)' },
+                { id: 'exceptions', label: '3. Các ngoại lệ A/An' },
+                { id: 'definite_1', label: '4. Mạo từ xác định (The) - P1' },
+                { id: 'definite_2', label: '5. Mạo từ xác định (The) - P2' },
+                { id: 'definite_3', label: '6. Địa danh đặc biệt (The/Ø)' },
+                { id: 'zero_article', label: '7. Không dùng mạo từ (Ø)' }
+            ];
+            
+            const activeData = theoryData[currentTab];
+            const activeRuleIdx = clickedRuleIdx !== null ? clickedRuleIdx : hoveredRuleIdx;
+
+            useEffect(() => { 
+                setHoveredRuleIdx(null); 
+                setClickedRuleIdx(null); 
+            }, [currentTab]);
+
+            return (
+                <div className="flex flex-col lg:flex-row gap-6 lg:gap-8 mt-6 relative items-start h-auto lg:h-[76vh]">
+                    {/* Cột 1: Navigation bên trái */}
+                    <div className="w-full lg:w-[24%] flex flex-col gap-2 overflow-y-auto h-auto lg:h-full pr-2 custom-scrollbar lg:sticky lg:top-24">
+                        <h3 className="text-slate-400 font-bold mb-4 uppercase tracking-widest text-sm px-2 flex items-center gap-2 border-b border-slate-800 pb-3">
+                            <Icons.ListIcon className="w-4 h-4"/> DANH MỤC LÝ THUYẾT
+                        </h3>
+                        <div className="flex lg:flex-col gap-2 overflow-x-auto lg:overflow-x-visible pb-2 lg:pb-0">
+                            {tabs.map(tab => (
+                                <button
+                                    key={tab.id}
+                                    onClick={() => setCurrentTab(tab.id)}
+                                    className={`p-3 lg:p-4 rounded-xl text-left font-bold transition-all duration-300 border text-xs lg:text-sm whitespace-nowrap lg:whitespace-normal shrink-0 lg:shrink ${
+                                        currentTab === tab.id 
+                                            ? 'bg-cyan-900/40 border-cyan-500 text-cyan-300 shadow-[0_0_15px_rgba(34,211,238,0.15)]' 
+                                            : 'bg-slate-800/80 border-slate-700 text-slate-400 hover:bg-slate-700 hover:text-slate-200'
+                                    }`}
+                                >
+                                    {tab.label}
+                                </button>
+                            ))}
+                        </div>
+                    </div>
+
+                    {/* Cột 2: Nội dung chính ở giữa - Hiển thị các Quy Tắc với Highlight */}
+                    {}
+                    <div className="w-full lg:w-[44%] bg-slate-900/80 p-6 md:p-8 rounded-3xl shadow-2xl border border-slate-700/80 h-auto lg:h-full overflow-y-auto custom-scrollbar">
+                        <div className="mb-6 border-b border-slate-800 pb-5">
+                            <h2 className="text-2xl md:text-3xl font-black text-white leading-relaxed tracking-wide mb-3">
+                                {activeData.title}
+                            </h2>
+                            <p className="text-slate-400 text-sm leading-relaxed bg-slate-950 p-4 rounded-xl border border-slate-800">
+                                <span className="font-bold text-amber-400 mr-2">ĐẶC ĐIỂM:</span>{activeData.desc}
+                            </p>
+                        </div>
+                        
+                        <div className="space-y-4">
+                            <h4 className="text-slate-400 text-xs font-black uppercase tracking-widest mb-2 flex items-center gap-1">
+                                <Icons.Zap className="w-4 h-4 text-cyan-400" /> Cấu trúc & Quy tắc ngữ pháp:
+                            </h4>
+                            {activeData.rules.map((rule, idx) => (
+                                <div
+                                    key={idx}
+                                    onMouseEnter={() => setHoveredRuleIdx(idx)}
+                                    onMouseLeave={() => setHoveredRuleIdx(null)}
+                                    onClick={() => setClickedRuleIdx(clickedRuleIdx === idx ? null : idx)}
+                                    className={`p-4 rounded-2xl border transition-all duration-300 cursor-pointer relative group ${
+                                        activeRuleIdx === idx 
+                                            ? 'rule-card-active' 
+                                            : 'bg-slate-800/60 border-slate-700 hover:border-slate-600 hover:bg-slate-800'
+                                    }`}
+                                >
+                                    <div className="absolute top-3 right-3 bg-slate-700/50 p-1.5 rounded-lg text-cyan-400 opacity-0 group-hover:opacity-100 transition-opacity">
+                                        <Icons.MousePointer2 className="w-3.5 h-3.5" />
+                                    </div>
+                                    <div className="flex gap-3 items-start">
+                                        <span className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-black shrink-0 ${
+                                            activeRuleIdx === idx ? 'bg-cyan-500 text-slate-950' : 'bg-slate-700 text-slate-300'
+                                        }`}>
+                                            {idx + 1}
+                                        </span>
+                                        <div 
+                                            className="text-slate-200 text-sm md:text-base font-semibold leading-relaxed"
+                                            dangerouslySetInnerHTML={{ __html: rule.formula }}
+                                        />
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+
+                    {/* Cột 3: Khung Ví dụ song hành 1-đối-1 bên phải (Sticky) */}
+                    {}
+                    <div className="w-full lg:w-[32%] h-auto lg:h-full lg:sticky lg:top-24">
+                        <div className="bg-slate-900/80 border border-slate-700/80 p-6 rounded-3xl shadow-2xl h-full flex flex-col overflow-y-auto custom-scrollbar">
+                            <div className="flex items-center gap-3 mb-5 pb-4 border-b border-slate-800">
+                                <div className="w-2 h-7 bg-purple-500 rounded-full shadow-[0_0_10px_rgba(168,85,247,0.5)]"></div>
+                                <h3 className="text-lg font-black text-purple-300 uppercase tracking-wider font-title">VÍ DỤ SONG HÀNH 1-ĐỐI-1</h3>
+                            </div>
+                            
+                            <div className="space-y-4 flex-1">
+                                {activeData.rules.map((rule, idx) => {
+                                    const isFocused = activeRuleIdx === idx;
+                                    return (
+                                        <div
+                                            key={idx}
+                                            className={`p-4 rounded-2xl border transition-all duration-300 ${
+                                                isFocused 
+                                                    ? 'example-card-active' 
+                                                    : 'bg-slate-800/40 border-slate-800/80 opacity-60 hover:opacity-90'
+                                            }`}
+                                        >
+                                            <div className="flex items-center gap-2 mb-2 pb-2 border-b border-slate-700/40">
+                                                <span className={`text-[10px] px-2 py-0.5 rounded-md font-bold uppercase tracking-wider ${
+                                                    isFocused ? 'bg-purple-500/20 text-purple-300 border border-purple-500/30' : 'bg-slate-700 text-slate-400'
+                                                }`}>
+                                                    Ví dụ quy tắc {idx + 1}
+                                                </span>
+                                            </div>
+                                            
+                                            <div className="mb-3">
+                                                <p className="text-slate-400 text-[10px] font-bold uppercase tracking-wider mb-1">Mẫu câu tiếng Anh:</p>
+                                                <div 
+                                                    className="text-slate-100 text-sm md:text-base font-semibold leading-relaxed bg-slate-950/80 p-3 rounded-xl border border-slate-800 shadow-inner"
+                                                    dangerouslySetInnerHTML={{ __html: rule.ex }}
+                                                />
+                                            </div>
+                                            
+                                            <div>
+                                                <p className="text-slate-400 text-[10px] font-bold uppercase tracking-wider mb-1">Giải nghĩa tiếng Việt:</p>
+                                                <div 
+                                                    className="text-emerald-300 text-xs md:text-sm leading-relaxed bg-emerald-950/20 p-3 rounded-xl border border-emerald-900/30 italic"
+                                                    dangerouslySetInnerHTML={{ __html: rule.meaning }}
+                                                />
+                                            </div>
+                                        </div>
+                                    );
+                                })}
+                            </div>
+                            
+                            <div className="mt-5 pt-4 border-t border-slate-800 flex flex-col gap-2 text-[11px] text-slate-400 shrink-0">
+                                <div className="flex items-center gap-2">
+                                    <div className="w-3.5 h-3.5 bg-cyan-400 rounded-md shadow-[0_0_8px_rgba(34,211,238,0.5)]"></div> 
+                                    <span className="font-bold">Mạo từ & Từ khóa bổ nghĩa</span>
+                                </div>
+                                <div className="flex items-center gap-2">
+                                    <div className="w-3.5 h-3.5 bg-amber-500/30 border border-amber-500 rounded-md"></div> 
+                                    <span className="font-bold">Danh từ cần lưu ý đặc biệt</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        // ==========================================
+        // COMPONENT LUYỆN TẬP TỰ LUẬN ĐIỀN TỪ (QUIZ)
+        // ==========================================
+        const QuizComponent = ({ quizData, tabId }) => {
+            const [answers, setAnswers] = useState({});
+            const [isSubmitted, setIsSubmitted] = useState(false);
+            const [score, setScore] = useState(0);
+
+            useEffect(() => {
+                setAnswers({});
+                setIsSubmitted(false);
+                setScore(0);
+            }, [tabId]);
+
+            const handleFillChange = (qId, blankIndex, value) => {
+                if(isSubmitted) return;
+                setAnswers(prev => {
+                    const currentQAnswers = prev[qId] || [];
+                    const newQAnswers = [...currentQAnswers];
+                    newQAnswers[blankIndex] = value;
+                    return { ...prev, [qId]: newQAnswers };
+                });
+            };
+
+            // Hàm so khớp thông minh: Chấp nhận các ký tự rỗng hoặc 'zero', 'none'
+            const checkAnswerStr = (userStr, correctArray) => {
+                const normalize = (str) => {
+                    if (!str) return 'Ø';
+                    const s = str.toLowerCase().trim();
+                    if (s === 'zero' || s === 'ø' || s === '' || s === 'Ø' || s === 'o' || s === '0' || s === 'x' || s === 'none' || s === 'no' || s === '-') {
+                        return 'Ø';
+                    }
+                    return s;
+                };
+
+                const userNormalized = normalize(userStr);
+                return correctArray.some(ans => normalize(ans) === userNormalized);
+            };
+
+            const handleSubmit = () => {
+                let newScore = 0;
+                quizData.forEach(q => {
+                    const userAnsArray = answers[q.id] || [];
+                    const isCorrect = q.a.every((ansArr, idx) => checkAnswerStr(userAnsArray[idx], ansArr));
+                    if (isCorrect) newScore++;
+                });
+                setScore(newScore);
+                setIsSubmitted(true);
+            };
+
+            const totalQuestions = quizData.length;
+            const answeredCount = quizData.reduce((acc, q) => {
+                const userAnswers = answers[q.id] || [];
+                if (userAnswers.some(txt => txt && txt.trim() !== '')) return acc + 1;
+                return acc;
+            }, 0);
+            const completionPercentage = Math.round((answeredCount / totalQuestions) * 100);
+
+            return (
+                <div className="space-y-8 animate-fade-in">
+                    {/* Tiến độ bài thi */}
+                    <div className="neo-card rounded-2xl p-6 glow-cyan border border-slate-800">
+                        <div className="flex justify-between items-center mb-3">
+                            <span className="text-sm font-semibold text-cyan-400 flex items-center gap-1.5">
+                                <Icons.Sparkles className="w-5 h-5 text-yellow-400" /> Trạng thái hoàn thành bài làm:
+                            </span>
+                            <span className="text-sm font-bold">{answeredCount} / {totalQuestions} câu</span>
+                        </div>
+                        <div className="w-full bg-slate-950 h-3 rounded-full overflow-hidden p-[2px] border border-slate-800">
+                            <div 
+                                className="bg-gradient-to-r from-cyan-400 via-indigo-500 to-purple-500 h-full rounded-full transition-all duration-500"
+                                style={{ width: `${completionPercentage}%` }}
+                            ></div>
+                        </div>
+                        <p className="text-xs text-slate-400 mt-3 flex items-center gap-1.5 leading-relaxed">
+                            <Icons.Info className="w-4 h-4 text-cyan-400 shrink-0" />
+                            <span><b>Mẹo làm bài:</b> Nhập mạo từ <b>a, an, the</b> hoặc nhập ký hiệu <b>Ø, o, x, zero, none</b> cho trường hợp không dùng mạo từ.</span>
+                        </p>
+                    </div>
+
+                    {/* Khung danh sách câu hỏi */}
+                    {}
+                    <div className="bg-slate-900/80 p-6 md:p-10 rounded-3xl shadow-2xl border border-slate-700 h-[75vh] overflow-y-auto custom-scrollbar relative">
+                        <div className="space-y-12">
+                            {quizData.map((q, qIndex) => {
+                                let isCorrect = false;
+                                if (isSubmitted) {
+                                    const userAnsArray = answers[q.id] || [];
+                                    isCorrect = q.a.every((ansArr, idx) => checkAnswerStr(userAnsArray[idx], ansArr));
+                                }
+
+                                return (
+                                    <div key={q.id} className="pb-10 border-b border-slate-800 last:border-0 last:pb-0 animate-fade-in-up">
+                                        <div className="flex flex-col md:flex-row gap-5 items-start">
+                                            {/* Số thứ tự câu */}
+                                            <span className={`font-title font-black text-xl w-12 h-12 flex items-center justify-center rounded-2xl shrink-0 shadow-lg md:mt-1 border-2 ${isSubmitted ? (isCorrect ? 'bg-emerald-500/20 text-emerald-400 border-emerald-500/50' : 'bg-rose-500/20 text-rose-400 border-rose-500/50') : 'bg-cyan-900/50 text-cyan-400 border-cyan-500/30'}`}>
+                                                {String(qIndex + 1).padStart(2, '0')}
+                                            </span>
+                                            
+                                            <div className="flex-1 pt-1 w-full">
+                                                {/* Dòng câu hỏi đi kèm ô input thông minh */}
+                                                <div className="text-xl leading-loose text-slate-200 font-medium">
+                                                    {q.p.map((part, pIdx) => (
+                                                        <Fragment key={pIdx}>
+                                                            <span dangerouslySetInnerHTML={{ __html: part }} />
+                                                            {pIdx < q.p.length - 1 && (
+                                                                <input
+                                                                    type="text"
+                                                                    value={(answers[q.id] && answers[q.id][pIdx]) || ''}
+                                                                    onChange={(e) => handleFillChange(q.id, pIdx, e.target.value)}
+                                                                    disabled={isSubmitted}
+                                                                    className={`mx-2 px-4 py-1 bg-slate-950 border-b-2 outline-none w-32 text-center transition-all focus:bg-slate-800 font-bold mt-2 md:mt-0 rounded-t-md
+                                                                        ${isSubmitted 
+                                                                        ? (checkAnswerStr((answers[q.id] && answers[q.id][pIdx]), q.a[pIdx]) ? 'border-emerald-500 text-emerald-400 bg-emerald-950/20' : 'border-rose-500 text-rose-400 bg-rose-950/20')
+                                                                        : 'border-slate-500 focus:border-cyan-400 text-amber-300'}`}
+                                                                    placeholder="..."
+                                                                />
+                                                            )}
+                                                        </Fragment>
+                                                    ))}
+                                                </div>
+
+                                                {/* Phản hồi chi tiết sau khi nộp bài - ĐƯỢC ĐỒNG BỘ NGUYÊN VĂN FILE PDF GỐC */}
+                                                {isSubmitted && (
+                                                    <div className={`mt-6 p-5 md:p-6 rounded-2xl border flex flex-col items-start gap-4 backdrop-blur-md shadow-xl ${isCorrect ? 'bg-emerald-900/10 border-emerald-500/30' : 'bg-rose-900/10 border-rose-500/30'}`}>
+                                                        <div className="w-full">
+                                                            {!isCorrect && (
+                                                                <div className="mb-4 bg-rose-950/50 p-4 rounded-xl border border-rose-900/50">
+                                                                    <span className="text-rose-400 font-bold text-xs uppercase tracking-wider block mb-2 flex items-center gap-1.5">
+                                                                        <Icons.XCircle className="w-4 h-4" /> ĐÁP ÁN CHUẨN XÁC:
+                                                                    </span> 
+                                                                    <div className="font-mono text-lg font-bold text-white bg-rose-500/20 px-3 py-1.5 rounded-lg border border-rose-500/30 inline-block">
+                                                                        {q.a.map(ansArr => ansArr[0].toUpperCase() === '' || ansArr[0].toUpperCase() === 'Ø' ? 'Ø (Không điền)' : ansArr[0].toUpperCase()).join(' ... ')}
+                                                                    </div>
+                                                                </div>
+                                                            )}
+                                                            <div className="bg-slate-950 p-5 rounded-xl border border-slate-800 shadow-inner w-full">
+                                                                <div className={`font-black uppercase tracking-widest text-[11px] px-3 py-1 rounded-md inline-flex items-center gap-1.5 mb-3 border ${isCorrect ? 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30' : 'bg-slate-800 text-slate-300 border-slate-600'}`}>
+                                                                    {isCorrect ? <Icons.CheckCircle className="w-4 h-4" /> : <Icons.BookOpen className="w-4 h-4"/>} 
+                                                                    ĐÁP ÁN & GIẢI THÍCH CHI TIẾT TỪ TÀI LIỆU PDF GỐC
+                                                                </div> 
+                                                                <div className="text-base text-slate-300 leading-relaxed" dangerouslySetInnerHTML={{__html: q.e}}></div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                )}
+                                            </div>
+                                        </div>
+                                    </div>
+                                );
+                            })}
+                        </div>
+
+                        {/* Nút nộp bài */}
+                        <div className="mt-16 pt-10 border-t-2 border-slate-800 flex flex-col items-center pb-10">
+                            {!isSubmitted ? (
+                                <button 
+                                    onClick={handleSubmit}
+                                    className="px-14 py-6 bg-gradient-to-r from-cyan-600 to-indigo-600 hover:from-cyan-500 hover:to-indigo-500 text-white font-black rounded-3xl shadow-[0_0_30px_rgba(34,211,238,0.4)] transition-all hover:-translate-y-2 hover:shadow-[0_0_40px_rgba(34,211,238,0.6)] flex items-center gap-4 text-xl w-full md:w-auto justify-center"
+                                >
+                                    <Icons.CheckCircle className="w-8 h-8" /> CHẤM ĐIỂM & XEM GIẢI THÍCH CHI TIẾT
+                                </button>
+                            ) : (
+                                <div className="text-center animate-fade-in-up bg-slate-950 p-10 rounded-[2rem] border-2 border-slate-800 w-full max-w-lg shadow-2xl relative overflow-hidden">
+                                    <div className="absolute top-0 left-0 w-full h-3 bg-gradient-to-r from-cyan-400 via-indigo-500 to-purple-500"></div>
+                                    <div className="inline-flex items-center justify-center p-8 bg-amber-500/10 rounded-full mb-6 border-4 border-amber-500/20 shadow-[0_0_40px_rgba(245,158,11,0.2)]">
+                                        <Icons.Award className="w-20 h-20 text-amber-400" />
+                                    </div>
+                                    <h3 className="text-xl font-black text-slate-400 mb-2 uppercase tracking-widest font-title">ĐIỂM BÀI THI CỦA BẠN</h3>
+                                    <p className="text-[5.5rem] font-black text-transparent bg-clip-text bg-gradient-to-br from-cyan-300 to-indigo-500 mb-8 drop-shadow-2xl leading-none font-title">
+                                        {score} <span className="text-4xl text-slate-700">/ {totalQuestions}</span>
+                                    </p>
+                                    <button 
+                                        onClick={() => { setIsSubmitted(false); setAnswers({}); }}
+                                        className="px-12 py-5 bg-slate-800 hover:bg-slate-700 border-2 border-slate-600 hover:border-cyan-500 text-white font-black rounded-2xl transition-all shadow-xl hover:shadow-[0_0_20px_rgba(34,211,238,0.3)] w-full text-base uppercase tracking-widest font-title"
+                                    >
+                                        LÀM LẠI ĐỀ BÀI NÀY
+                                    </button>
+                                </div>
+                            )}
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        // ==========================================
+        // KHUNG CHƯƠNG TRÌNH CHÍNH (APP MAIN LAYOUT)
+        // ==========================================
+        const App = () => {
+            const [mainView, setMainView] = useState('theory');
+            const [theoryTab, setTheoryTab] = useState('overview');
+            const [exerciseTab, setExerciseTab] = useState('ex1');
+
+            const exerciseTabs = [
+                { id: 'ex1', label: 'Exercise 1' },
+                { id: 'ex2', label: 'Exercise 2' },
+                { id: 'ex3', label: 'Exercise 3' },
+                { id: 'ex4', label: 'Exercise 4' },
+                { id: 'ex5', label: 'Exercise 5' }
+            ];
+
+            return (
+                <div className="max-w-[1500px] mx-auto px-4 md:px-6">
+                    {/* Header đỉnh cao */}
+                    <header className="bg-slate-900/90 shadow-[0_10px_40px_rgba(0,0,0,0.5)] border-b border-slate-700/50 sticky top-0 z-50 backdrop-blur-xl mb-10 mt-6 rounded-[2rem] px-6 lg:px-10">
+                        <div className="flex flex-col lg:flex-row justify-between items-center h-auto lg:h-28 py-6 lg:py-0 gap-6">
+                            <div className="flex items-center gap-5">
+                                <div className="w-16 h-16 bg-gradient-to-br from-indigo-500 via-cyan-600 to-emerald-500 rounded-2xl flex items-center justify-center shadow-lg shadow-cyan-500/40 shrink-0 border border-cyan-400/50">
+                                    <span className="text-white font-black text-2xl tracking-tighter font-title">ART</span>
+                                </div>
+                                <div>
+                                    <h1 className="text-2xl md:text-3xl font-black text-white tracking-wider drop-shadow-md font-title">CHUYÊN ĐỀ 13</h1>
+                                    <p className="text-cyan-400 text-sm md:text-base font-bold tracking-widest uppercase mt-1.5 font-title">MẠO TỪ - ARTICLES (A, AN, THE, Ø)</p>
+                                </div>
+                            </div>
+                            
+                            {/* Chuyển tab Lý thuyết / Luyện tập */}
+                            <div className="flex bg-slate-950 p-2 rounded-2xl border border-slate-800 w-full lg:w-auto shadow-inner">
+                                <button
+                                    onClick={() => setMainView('theory')}
+                                    className={`flex-1 flex justify-center items-center gap-3 px-8 py-3.5 rounded-xl font-black text-sm md:text-base transition-all duration-300 ${
+                                        mainView === 'theory' ? 'bg-slate-800 text-cyan-400 shadow-md border border-slate-600 scale-105' : 'text-slate-500 hover:text-slate-300'
+                                    }`}
+                                >
+                                    <Icons.BookOpen className="w-5 h-5 hidden sm:block" /> 1. LÝ THUYẾT CHI TIẾT
+                                </button>
+                                <button
+                                    onClick={() => setMainView('exercise')}
+                                    className={`flex-1 flex justify-center items-center gap-3 px-8 py-3.5 rounded-xl font-black text-sm md:text-base transition-all duration-300 ${
+                                        mainView === 'exercise' ? 'bg-slate-800 text-indigo-400 shadow-md border border-slate-600 scale-105' : 'text-slate-500 hover:text-slate-300'
+                                    }`}
+                                >
+                                    <Icons.PenTool className="w-5 h-5 hidden sm:block" /> 2. THỰC HÀNH (100 CÂU)
+                                </button>
+                            </div>
+                        </div>
+                    </header>
+
+                    {/* Main Content Area */}
+                    <main>
+                        {mainView === 'theory' ? (
+                            <div className="animate-fade-in">
+                                <TheorySection currentTab={theoryTab} setCurrentTab={setTheoryTab} />
+                            </div>
+                        ) : (
+                            <div className="animate-fade-in">
+                                {/* Chọn bộ Exercise */}
+                                <div className="bg-slate-900 border border-slate-800 rounded-3xl p-6 md:p-8 mb-10 shadow-2xl">
+                                    <h3 className="text-slate-400 text-sm font-black uppercase tracking-widest mb-6 flex items-center gap-3 font-title">
+                                        <Icons.Zap className="w-6 h-6 text-indigo-500" /> CHỌN BỘ CÂU HỎI LUYỆN TẬP (100% TRUY XUẤT TỪ FILE PDF GỐC):
+                                    </h3>
+                                    <div className="grid grid-cols-2 md:flex md:flex-wrap gap-3">
+                                        {exerciseTabs.map(tab => (
+                                            <button
+                                                key={tab.id}
+                                                onClick={() => setExerciseTab(tab.id)}
+                                                className={`px-6 py-3.5 rounded-2xl text-xs md:text-sm font-black transition-all duration-300 ${
+                                                    exerciseTab === tab.id
+                                                        ? 'bg-gradient-to-r from-cyan-600 to-indigo-600 text-white shadow-[0_0_20px_rgba(34,211,238,0.5)] border border-cyan-400 scale-105'
+                                                        : 'bg-slate-800 text-slate-400 border border-slate-700 hover:bg-slate-700 hover:text-white'
+                                                }`}
+                                            >
+                                                {tab.label}
+                                            </button>
+                                        ))}
+                                    </div>
+                                </div>
+                                <QuizComponent quizData={exerciseData[exerciseTab]} tabId={exerciseTab} />
+                            </div>
+                        )}
+                    </main>
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
